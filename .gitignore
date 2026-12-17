@@ -1,2 +1,6 @@
-/filextentionsa.py
-/__pycache__
+__pycache__/
+.pytest_cache/
+.venv/
+uploads/
+*.mp4
+filextentionsa.py

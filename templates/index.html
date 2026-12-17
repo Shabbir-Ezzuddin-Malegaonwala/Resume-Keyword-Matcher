@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume Keyword Matcher</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>Resume Keyword Matcher</h1>
+    <p class="intro">Choose resumes, list the skills you need, and see who matches best. Files are read in memory and never saved.</p>
+
+    <form method="post" enctype="multipart/form-data">
+      <label>
+        <span>Keywords, separated by commas</span>
+        <input name="keywords" value="{{ keywords or '' }}" placeholder="Python, SQL, project management" required>
+      </label>
+      <label>
+        <span>Resumes (PDF or DOCX)</span>
+        <input type="file" name="resumes" accept=".pdf,.docx" multiple required>
+      </label>
+      <button>Find matches</button>
+    </form>
+
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+    {% if results %}
+    <h2>{{ results|length }} resume{{ "s" if results|length != 1 }} checked</h2>
+    <ol>
+      {% for result in results %}
+      <li>
+        <div class="row">
+          <h3>{{ result.name }}</h3>
+          {% if not result.error %}<strong>{{ result.score }}%</strong>{% endif %}
+        </div>
+        {% if result.error %}
+        <p class="problem">{{ result.error }}</p>
+        {% else %}
+        <progress value="{{ result.score }}" max="100" aria-label="Match for {{ result.name }}">{{ result.score }}%</progress>
+        <p>
+          {% for word in result.found %}<span class="tag found">{{ word }}</span>{% endfor %}
+          {% for word in result.missing %}<span class="tag missing"><span class="hidden">Missing: </span>{{ word }}</span>{% endfor %}
+        </p>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </main>
+  <footer>© 2026 Shabbir Ezzuddin Malegaonwala</footer>
+</body>
+</html>
